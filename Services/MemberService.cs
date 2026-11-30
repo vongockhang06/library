@@ -156,5 +156,43 @@ namespace library.Services
             return ReservationResult.Ok(
                 $"\"{title}\" is reserved until {expires.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)}. A librarian will confirm it.");
         }
+
+        public async Task<List<ReservationViewModel>> GetMyReservationsAsync(int memberId)
+        {
+            var now = DateTime.Now;
+
+            var rows = await _context.Reservations.AsNoTracking()
+                .Where(r => r.UserId == memberId)
+                .OrderByDescending(r => r.ReservedAt)
+                .ThenByDescending(r => r.ReservationId)
+                .Select(r => new ReservationViewModel
+                {
+                    ReservationId = r.ReservationId,
+                    BookId = r.BookId ?? 0,
+                    BookTitle = r.Book != null ? r.Book.Title : "Removed title",
+                    ReservedAt = r.ReservedAt,
+                    ExpiresAt = r.ExpiresAt,
+                    CopyId = r.FullfilledCopyId,
+                    Status = r.Stat
+                })
+                .ToListAsync();
+
+            foreach (var row in rows)
+                row.StatusLabel = ToLabel(row.Status, row.ExpiresAt, now);
+
+            return rows;
+        }
+
+        private static string ToLabel(string stat, DateTime expiresAt, DateTime now) => stat switch
+        {
+            ReservationStatus.Pending or ReservationStatus.Ready when expiresAt < now => "Expired",
+            ReservationStatus.Pending => "Pending",
+            ReservationStatus.Ready => "Ready to take",
+            ReservationStatus.Expired => "Expired",
+            ReservationStatus.Fulfilled => "Fulfilled",
+            ReservationStatus.Canceled =>"Canceled",
+            ReservationStatus.Rejected => "Rejected",
+            _ => stat
+        };
     }
 }

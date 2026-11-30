@@ -1,0 +1,53 @@
+﻿@using System.Globalization
+@using System.Security.Claims
+@* One row per reservation, newest first. Row model: ReservationViewModel (see the reply for its properties) *@
+@model List<library.ViewModels.Member.ReservationViewModel>
+@{
+    var FullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "Member";
+    ViewData["Title"] = "My reservations";
+    ViewData["Crumb"] = "My reservations";
+    var ci = CultureInfo.InvariantCulture;
+}
+
+<p class="eyebrow">MEMBER / MY RESERVATIONS</p>
+<h1>Keep a good book in reach.</h1>
+<p class="lede">Your title reservations, collection details and past requests. Only @FullName's records are shown.</p>
+
+<section class="card shelf">
+    @if (!Model.Any())
+    {
+        <p class="muted">Find something you'd like to read and reserve the title from its book detail page.</p>
+        <a class="btn btn-primary" asp-controller="Catalog" asp-action="Index">Browse books →</a>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="loans">
+                <thead>
+                    <tr><th>Reservation</th><th>Reserved at</th><th>Fulfilled copy</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (r.BookId > 0)
+                                {
+                                    <a class="book-link" asp-controller="Catalog" asp-action="BookDetails" asp-route-id="@r.BookId">@r.ReservationId · @r.BookTitle</a>
+                                }
+                                else
+                                {
+                                    <span class="book-link">@r.ReservationId · @r.BookTitle</span>
+                                }
+                                <br /><a class="book-link" asp-controller="Catalog" asp-action="BookDetails" asp-route-id="@r.BookId">Book @r.BookId</a>
+                            </td>
+                            <td>@r.ReservedAt.ToString("dd MMM yyyy", ci)<br />@r.ReservedAt.ToString("HH:mm", ci)</td>
+                            <td>@(r.CopyId?.ToString() ?? "None")</td>
+                            <td class="st-@r.StatusLabel.ToLowerInvariant().Replace(' ', '-')">@r.StatusLabel</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -49,7 +49,7 @@
         }
 
         <div class="reserve">
-            <a class="btn btn-primary" asp-controller="Account" asp-action="SignIn" asp-route-returnUrl="@Context.Request.Path">Sign in to reserve</a>
+            <a class="btn btn-primary" asp-controller="Account" asp-action="SignIn" asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")">Sign in to reserve</a>
         </div>
     </div>
 </article>

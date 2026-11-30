@@ -10,6 +10,7 @@ namespace library.ViewModels.Account
         [DataType(DataType.Password)]
         public string Password { get; set; } = "";
         public string? ReturnUrl { get; set; }
+        public int? bookid { get; set; }
 
     }
 }

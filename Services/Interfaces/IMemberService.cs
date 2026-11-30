@@ -8,6 +8,6 @@ namespace library.Services.Interfaces
         Task<OverviewViewModel> GetOverviewAsync(int memberId, int roleId);
 		Task<MyLoansViewModel> GetMyLoansAsync(int memberId, int roleId);
         Task<ReservationResult> ReserveAsync(int memberId, int bookId);
-
+        Task<List<ReservationViewModel>> GetMyReservationsAsync(int memberId);
     }
 }

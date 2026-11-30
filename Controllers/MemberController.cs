@@ -39,5 +39,12 @@ namespace library.Controllers
             return RedirectToAction("BookDetails", "Catalog", new { id = bookid });
 
         }
+        
+        public async Task<IActionResult> MyReservations()
+        {
+            var memberId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vm = await _memberService.GetMyReservationsAsync(memberId);
+            return View("MyReservations",vm);
+        }
     }
 }

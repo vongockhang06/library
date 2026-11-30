@@ -53,7 +53,14 @@ h1, h2, h3 {
     grid-template-columns: 168px 1fr;
     min-height: 100vh
 }
+.st-ready {
+    color: var(--ok-ink);
+    font-weight: 600
+}
 
+.st-expired, .st-canceled {
+    color: var(--muted)
+}
 /* sidebar */
 .side {
     background: var(--side);
