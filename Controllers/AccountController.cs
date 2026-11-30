@@ -57,6 +57,24 @@ namespace library.Controllers
             return View();
         }
         
-		
+		[HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
+		public async Task<IActionResult> SignUp(SignUpViewModel vm)
+		{
+            if (!ModelState.IsValid)
+            {
+                return View(vm);
+            }
+
+			var result = await _authService.SignUpAsync(vm);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, result.Message);
+                return View(vm);
+            }
+
+            TempData["Success"] = result.Message;
+
+            return RedirectToAction("SignIn", "Account");
+        }
     }
 }
