@@ -1,0 +1,79 @@
+﻿@using System.Globalization
+@using System.Security.Claims
+@* Row model: LoanViewModel with ReturnedAt (DateTime?), IsOverdue and StatusLabel — see the reply *@
+@model List<library.ViewModels.Member.LoanViewModel>
+@{
+    var FullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "Member";
+    var MemberId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    ViewData["Title"] = "Borrowing history";
+    ViewData["Crumb"] = "Borrowing history";
+    var ci = CultureInfo.InvariantCulture;
+}
+
+<p class="eyebrow">MEMBER / BORROWING HISTORY</p>
+<h1>Your borrowing history.</h1>
+<p class="lede">A simple record of the books you borrowed, when they were due, and when they were returned.</p>
+
+<section class="card shelf">
+    <h2>Your borrowing record</h2>
+    <p class="muted">@FullName · Member @MemberId · @Model.Count @(Model.Count == 1 ? "loan" : "loans")</p>
+
+    @if (!Model.Any())
+    {
+        <p class="empty">You haven't borrowed any books yet. <a asp-controller="Catalog" asp-action="Index">Browse the catalog</a> to find your first one.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="loans">
+                <thead>
+                    <tr><th>Title / copy / loan</th><th>Borrowed at</th><th>Due at</th><th>Returned at</th><th>Loan status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var loan in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (loan.BookId > 0)
+                                {
+                                    <a class="book-link" asp-controller="Catalog" asp-action="BookDetails" asp-route-id="@loan.BookId">@loan.BookTitle</a>
+                                }
+                                else
+                                {
+                                    <span class="book-link">@loan.BookTitle</span>
+                                }
+                                <br /><span class="book-link">Copy @loan.CopyId · Loan @loan.LoanId</span>
+                            </td>
+                            <td>@loan.BorrowedAt.ToString("dd MMM yyyy", ci)<br />@loan.BorrowedAt.ToString("HH:mm", ci)</td>
+                            <td>@loan.DueAt.ToString("dd MMM yyyy", ci)<br />@loan.DueAt.ToString("HH:mm", ci)</td>
+                            <td>
+                                @if (loan.ReturnedAt.HasValue)
+                                {
+                                    @loan.ReturnedAt.Value.ToString("dd MMM yyyy", ci)
+
+                                    <br />
+
+                                    @loan.ReturnedAt.Value.ToString("HH:mm", ci)
+                                }
+                                else
+                                {
+                                    <text>Not returned</text>
+                                }
+                            </td>
+                            <td>
+                                @loan.StatusLabel
+                                @if (!loan.ReturnedAt.HasValue)
+                                {
+                                    <br />
+
+                                    <text>Renewals used: @loan.RenewalsUsed</text>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted small">Active loans have no return date. Overdue means the due time has passed.</p>
+    }
+</section>

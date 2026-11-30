@@ -46,5 +46,13 @@ namespace library.Controllers
             var vm = await _memberService.GetMyReservationsAsync(memberId);
             return View("MyReservations",vm);
         }
+    
+        public async Task<IActionResult> History()
+        {
+            int memberId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var vm = await _memberService.GetBorrowingHistoriesAsync(memberId);
+            return View(vm);
+        }
+
     }
 }

@@ -15,7 +15,10 @@ namespace library.ViewModels.Member
         public DateTime DueAt { get; set; }
         public int RenewalsUsed { get; set; }
         public int MaxRenewals { get; set; }              
-        public bool IsOverdue { get; set; }               
+        public bool IsOverdue { get; set; }
+        public DateTime? ReturnedAt { get; set; }
+        public string StatusLabel => ReturnedAt.HasValue ? "Returned"
+                                   : IsOverdue ? "Active · Overdue" : "Active";
 
         // "Overdue · 24 Oct 2026, 10:00"  /  "Due 03 Nov 2026, 15:00"
         public string DueLabel => (IsOverdue ? "Overdue · " : "Due ")

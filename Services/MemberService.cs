@@ -4,6 +4,7 @@ using library.Services.Interfaces;
 using library.ViewModels.Member;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
+using System.Security.Claims;
 
 namespace library.Services
 {
@@ -194,5 +195,31 @@ namespace library.Services
             ReservationStatus.Rejected => "Rejected",
             _ => stat
         };
+
+
+        public async Task<List<LoanViewModel>> GetBorrowingHistoriesAsync(int memberId)
+        {
+            var now = DateTime.Now;
+
+            return await _context.Loans.AsNoTracking()
+                .Where(l => l.UserId == memberId)
+                .OrderByDescending(l => l.BorrowedAt)
+                .ThenByDescending(l => l.LoanId)
+                .Select(l => new LoanViewModel
+                {
+                    LoanId = l.LoanId,
+                    CopyId = l.CopyId ?? 0,
+                    BookId = l.Copy != null ? (l.Copy.BookId ?? 0) : 0,
+                    BookTitle = l.Copy != null && l.Copy.Book != null ? l.Copy.Book.Title : "Removed title",
+                    BorrowedAt = l.BorrowedAt,
+                    DueAt = l.DueAt,
+                    ReturnedAt = l.ReturnedAt,
+                    RenewalsUsed = l.RenewalCount,
+                    IsOverdue = l.ReturnedAt == null && l.DueAt < now
+                })
+                .ToListAsync();
+        }
+
+
     }
 }
