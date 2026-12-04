@@ -9,7 +9,10 @@ namespace library.Services.Interfaces
 		Task<MyLoansViewModel> GetMyLoansAsync(int memberId, int roleId);
         Task<ReservationResult> ReserveAsync(int memberId, int bookId);
         Task<List<ReservationViewModel>> GetMyReservationsAsync(int memberId);
-
         Task<List<LoanViewModel>> GetBorrowingHistoriesAsync(int memberId);
+        Task<UpdateProfileViewModel?> GetProfileAsync(int memberId);
+        Task<UpdateResult> UpdateProfileAsync(int memberId, UpdateProfileViewModel vm);
+        Task<UpdateResult> ChangePasswordAsync(int memberId, string currentPassword, string newPassword);
+
     }
 }

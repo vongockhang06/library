@@ -2,6 +2,8 @@
 using library.Models;
 using library.Services.Interfaces;
 using library.ViewModels.Member;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Security.Claims;
@@ -11,9 +13,11 @@ namespace library.Services
     public class MemberService:IMemberService
     {
         private readonly AppDbContext _context;
-        public MemberService(AppDbContext context)
+        private readonly IPasswordHasher<User> _passwordHasher;
+        public MemberService(AppDbContext context, IPasswordHasher<User> passwordHasher)
         {
             _context = context;
+            _passwordHasher = passwordHasher;
         }
 
         public async Task<OverviewViewModel> GetOverviewAsync(int memberId, int roleId)
@@ -220,6 +224,61 @@ namespace library.Services
                 .ToListAsync();
         }
 
+        public async Task<UpdateProfileViewModel?> GetProfileAsync(int memberId) =>
+         await _context.Users.AsNoTracking()
+             .Where(u => u.UserId == memberId)
+             .Select(u => new UpdateProfileViewModel
+             {
+                 FullName = u.Name,
+                 Username = u.UserName,
+                 Email = u.Email,          
+                 PhoneNumber = u.Phone     
+             })
+             .FirstOrDefaultAsync();
+        
+        public async Task<UpdateResult> UpdateProfileAsync(int memberId, UpdateProfileViewModel vm)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == memberId);   // tracked: EF writes only changed columns
+            if (user == null) return UpdateResult.Fail("Account not found.");
 
+            var username = vm.Username.Trim();
+            var email = vm.Email.Trim();
+
+            if (await _context.Users.AnyAsync(u => u.UserId != memberId && u.UserName == username))
+                return UpdateResult.Fail("That username is already taken.");
+            if (await _context.Users.AnyAsync(u => u.UserId != memberId && u.Email == email))
+                return UpdateResult.Fail("That email is already registered.");
+
+            user.UserName = username;
+            user.Name = vm.FullName.Trim();
+            user.Email = email;
+            user.Phone = vm.PhoneNumber.Trim();
+
+            try { await _context.SaveChangesAsync(); }
+            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                return UpdateResult.Fail("That username or email is already in use.");   // two requests at the same moment
+            }
+
+            return UpdateResult.Ok("Profile updated.");
+        }
+
+        public async Task<UpdateResult> ChangePasswordAsync(int memberId, string currentPassword, string newPassword)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == memberId);
+            if (user == null) return UpdateResult.Fail("Account not found.");
+
+            if (_passwordHasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword)
+                    == PasswordVerificationResult.Failed)
+                return UpdateResult.Fail("Current password is incorrect.");
+
+            if (currentPassword == newPassword)
+                return UpdateResult.Fail("Choose a password that is different from the current one.");
+
+            user.PasswordHash = _passwordHasher.HashPassword(user, newPassword);
+            await _context.SaveChangesAsync();
+
+            return UpdateResult.Ok("Password changed.");
+        }
     }
 }

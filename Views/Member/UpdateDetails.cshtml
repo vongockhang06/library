@@ -1,0 +1,102 @@
+﻿@model library.ViewModels.Member.AccountViewModel
+@using library.ViewModels.Member
+@{
+    ViewData["Title"] = "My account";
+    ViewData["Crumb"] = "My account";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/member-account.css" asp-append-version="true" />
+}
+
+<p class="eyebrow">MEMBER / MY ACCOUNT</p>
+<h1>Update your details.</h1>
+<p class="lede">Edit your profile and password in one place.</p>
+
+@if (TempData["Success"] is string ok)
+{
+     <div class="notice notice-ok" role="status">@ok</div>
+}
+
+<div class="account-grid">
+
+    <section class="card">
+        <h2>Update my profile</h2>
+        <p class="muted">Your current details · Required fields are marked *</p>
+
+        <form asp-controller="Member" asp-action="UpdateDetails" method="post">
+            <input type="hidden" name="form" value="@AccountForms.Profile" />
+            <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="Profile.FullName">Full name *</label>
+                    <input asp-for="Profile.FullName" autocomplete="name" />
+                    <small class="hint">Maximum 30 characters</small>
+                    <span asp-validation-for="Profile.FullName" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Profile.Username">Username *</label>
+                    <input asp-for="Profile.Username" autocomplete="username" />
+                    <small class="hint">Unique · maximum 20 characters</small>
+                    <span asp-validation-for="Profile.Username" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="Profile.PhoneNumber">Phone *</label>
+                <input asp-for="Profile.PhoneNumber" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" />
+                <small class="hint">Exactly 10 digits · no spaces or symbols</small>
+                <span asp-validation-for="Profile.PhoneNumber" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Profile.Email">Email *</label>
+                <input asp-for="Profile.Email" type="email" autocomplete="email" />
+                <small class="hint">We'll use this for account recovery.</small>
+                <span asp-validation-for="Profile.Email" class="field-error"></span>
+            </div>
+
+            <div class="actions">
+                <a class="btn" asp-action="UpdateDetails">Cancel changes</a>
+                <button type="submit" class="btn btn-primary">Save profile</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Change password</h2>
+        <p class="muted">Enter your current password to set a new one.</p>
+
+        <form asp-controller="Member" asp-action="UpdateDetails" method="post">
+            <input type="hidden" name="form" value="@AccountForms.Password" />
+
+            <div class="field">
+                <label asp-for="Password.CurrentPassword">Current password *</label>
+                <input asp-for="Password.CurrentPassword" autocomplete="current-password" />
+                <span asp-validation-for="Password.CurrentPassword" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password.NewPassword">New password *</label>
+                <input asp-for="Password.NewPassword" autocomplete="new-password" />
+                <span asp-validation-for="Password.NewPassword" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password.ConfirmNewPassword">Confirm new password *</label>
+                <input asp-for="Password.ConfirmNewPassword" autocomplete="new-password" />
+                <span asp-validation-for="Password.ConfirmNewPassword" class="field-error"></span>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Update password</button>
+                <a class="btn" asp-action="UpdateDetails">Cancel</a>
+            </div>
+            <p class="muted small">Your password is never shown. If you've forgotten it, use Reset password from member sign in.</p>
+        </form>
+    </section>
+
+</div>
+
+@* Client-side validation (optional): remove this line if your project has no _ValidationScriptsPartial *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
